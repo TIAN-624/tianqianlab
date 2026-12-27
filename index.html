@@ -1,78 +1,62 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TianQian Lab</title>
-    <link rel="stylesheet" href="styles.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'">
+  <title>导航 · TianQian Lab</title>
+  <link rel="stylesheet" href="home.css">
+  <script defer src="home.js"></script>
 </head>
 <body>
-    <nav>
-        <div class="nav-inner">
-            <a href="/" class="logo">TianQian Lab</a>
-            <div class="nav-links">
-                <a href="/">主页</a>
-                <a href="/blog/">博客</a>
-                <a href="#about">关于</a>
-            </div>
-        </div>
-    </nav>
-
-    <section class="hero">
-        <div class="hero-content">
-            <h1>TianQian Lab</h1>
-            <p class="hero-sub">探索 · 创造 · 分享</p>
-            <p class="hero-desc">用技术解决问题，用文字记录思考</p>
-        </div>
-    </section>
-
-    <section class="section" id="about">
-        <div class="container">
-            <h2>关于</h2>
-            <div class="about-content">
-                <p>这里是我的个人站点，记录技术探索、项目实践与日常思考。</p>
-                <p>关注领域：量子计算 · 嵌入式系统 · 全栈开发</p>
-            </div>
-        </div>
-    </section>
-
-    <section class="section" id="projects">
-        <div class="container">
-            <h2>项目</h2>
-            <div class="project-grid">
-                <div class="project-card">
-                    <h3>量子显微镜电学系统</h3>
-                    <p>宽场 NV 色心量子显微镜的微波激励与信号处理系统</p>
-                </div>
-                <div class="project-card">
-                    <h3>PPT Master</h3>
-                    <p>AI 驱动的原生可编辑 PPT 生成工作流</p>
-                </div>
-                <div class="project-card">
-                    <h3>更多项目</h3>
-                    <p>持续更新中...</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section class="section" id="recent-posts">
-        <div class="container">
-            <h2>最新文章</h2>
-            <div class="post-list">
-                <div class="post-item">
-                    <span class="post-date">2026-07</span>
-                    <a href="/blog/" class="post-title">站点上线</a>
-                    <span class="post-desc">终于有了自己的小站</span>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <footer>
-        <div class="container">
-            <p>&copy; 2026 TianQian Lab. All rights reserved.</p>
-        </div>
-    </footer>
+<header>
+  <nav>
+    <strong><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#254276"/><path d="M23 8 18 18 9 24 14 14Z" fill="white"/><circle cx="16" cy="16" r="2" fill="#254276"/></svg>TianQian Lab</strong>
+    <a href="blog/">博客</a><a href="archive.html#about">关于</a>
+  </nav>
+  <time></time>
+  <div id="date"></div>
+</header>
+<main>
+  <form id="search" role="search" action="https://www.google.com/search">
+    <select aria-label="搜索引擎">
+      <option value="https://www.google.com/search">Google</option>
+      <option value="https://www.bing.com/search">必应</option>
+      <option value="https://www.baidu.com/s">百度</option>
+      <option value="https://scholar.google.com/scholar">谷歌学术</option>
+    </select>
+    <input type="search" name="q" aria-label="搜索内容" placeholder="输入关键词搜索" required pattern=".*\S.*" autocomplete="off">
+    <button aria-label="搜索"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button>
+  </form>
+  <section>
+    <h1>常用入口</h1>
+    <div class="grid">
+      <a href="https://github.com"><img src="icons/github.svg" alt=""><span>GitHub<small>代码托管</small></span></a>
+      <a href="https://chatgpt.com"><img src="icons/openai.svg" alt=""><span>ChatGPT<small>智能对话</small></span></a>
+      <a href="https://gemini.google.com"><img src="icons/googlegemini.svg" alt=""><span>Gemini<small>AI 助手</small></span></a>
+      <a href="https://www.deepl.com/translator"><img src="icons/deepl.svg" alt=""><span>DeepL<small>文本翻译</small></span></a>
+      <a href="https://www.webofscience.com/"><img src="icons/clarivate.svg" alt=""><span>Web of Science<small>文献检索</small></span></a>
+      <a href="https://www.zotero.org/"><img src="icons/zotero.svg" alt=""><span>Zotero<small>文献管理</small></span></a>
+      <a href="https://webvpn.uestc.edu.cn/"><img src="icons/campus.svg" alt=""><span>电子科大 WebVPN<small>校园访问</small></span></a>
+      <a href="blog/"><img src="icons/book.svg" alt=""><span>博客<small>文章与随笔</small></span></a>
+    </div>
+  </section>
+  <section>
+    <h2>我的收藏</h2>
+    <div class="grid" id="favorites">
+      <button id="add">＋ 添加收藏</button>
+    </div>
+    <p id="status" role="status">收藏仅保存在当前浏览器，清除网站数据后会丢失。</p>
+  </section>
+</main>
+<dialog aria-labelledby="title">
+  <form id="editor">
+    <h2 id="title"></h2>
+    <label>名称<input name="label" required maxlength="60" pattern=".*\S.*"></label>
+    <label>网址<input name="url" required type="url" placeholder="https://example.com"></label>
+    <footer><button type="button" id="remove">删除</button><button type="button" id="cancel">取消</button><button class="primary">保存</button></footer>
+  </form>
+</dialog>
 </body>
 </html>
