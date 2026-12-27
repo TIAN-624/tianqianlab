@@ -53,6 +53,7 @@
 <dialog aria-labelledby="title">
   <form id="editor">
     <h2 id="title"></h2>
+    <p id="warning" role="alert" hidden></p>
     <label>名称<input name="label" required maxlength="60" pattern=".*\S.*"></label>
     <label>网址<input name="url" required type="url" placeholder="https://example.com"></label>
     <footer><button type="button" id="remove">删除</button><button type="button" id="cancel">取消</button><button class="primary">保存</button></footer>

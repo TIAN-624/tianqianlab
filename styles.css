@@ -58,7 +58,7 @@ nav {
 .post-item { display: flex; align-items: baseline; gap: 16px; padding: 12px 0; border-bottom: 1px solid #e9ecef; }
 .post-date { font-size: .85rem; color: #6c757d; min-width: 80px; }
 .post-title { font-weight: 600; color: #1a1a2e; text-decoration: none; }
-.post-title:hover { color: #0f3460; }
+a.post-title:hover { color: #0f3460; }
 .post-desc { font-size: .9rem; color: #6c757d; }
 
 footer {
