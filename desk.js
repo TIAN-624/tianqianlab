@@ -10,7 +10,12 @@
   const form = document.querySelector('#search')
   const engine = form.querySelector('select')
   const field = form.querySelector('input')
-  const submit = form.querySelector('button')
+  const submit = form.querySelector('button span')
+  const menu = document.querySelector('#menu')
+  const choice = document.querySelector('#choice')
+  const aliases = { vpn: 'campus', wos: 'clarivate', zotero: 'zotero', lc: 'chip', carsi: 'carsi', 校外: 'carsi' }
+  const narrow = window.matchMedia('(max-width: 420px)')
+  let composing = false
   const preference = 'tql.engine.v1'
   const prefix = 'tql.pin.v1.'
 
@@ -70,7 +75,11 @@
         if (!/^https?:\/\/[^/\s]/i.test(text) || address.username || address.password) return null
       } catch { return null }
     }
-    const [base, param] = engines[engine.value]
+    return searchUrl(engine.value, text)
+  }
+
+  function searchUrl(name, text) {
+    const [base, param] = engines[name]
     const url = new URL(base)
     url.searchParams.set(param, text)
     return url.href
@@ -81,8 +90,10 @@
     const target = destination(text)
     field.setCustomValidity(!target ? '请检查 DOI 或输入搜索关键词' : text ? '' : '请输入搜索内容')
     submit.textContent = !target ? '请检查' : target.startsWith('https://doi.org/') ? '打开 DOI' : '搜索'
-    field.placeholder = engine.value === 'lcsc' ? '元件型号或关键词' : '关键词、元件型号或 DOI'
+    field.placeholder = narrow.matches ? '关键词或型号' :
+      engine.value === 'lcsc' ? '元件型号或关键词' : '搜索关键词或元件型号'
   }
+  narrow.addEventListener('change', preview)
 
   function restoreEngine() {
     const saved = read(preference)
@@ -93,18 +104,93 @@
     write(preference, engine.value)
     preview()
   }
-  field.oninput = preview
+  // A shortcut is a suggestion. Only a click or an explicit selection overrides search.
+  function selectChoice(selected) {
+    choice.setAttribute('aria-selected', String(selected))
+    if (selected) field.setAttribute('aria-activedescendant', choice.id)
+    else field.removeAttribute('aria-activedescendant')
+  }
+
+  function closeMenu() {
+    menu.hidden = true
+    field.setAttribute('aria-expanded', 'false')
+    selectChoice(false)
+  }
+
+  function suggest() {
+    closeMenu()
+    preview()
+    const key = field.value.trim().toLowerCase()
+    if (composing || !Object.hasOwn(aliases, key)) return
+    const link = document.getElementById(aliases[key])
+    choice.href = link.href
+    choice.querySelector('img').src = link.querySelector('img').src
+    choice.querySelector('span').textContent = link.textContent
+    menu.hidden = false
+    field.setAttribute('aria-expanded', 'true')
+  }
+
+  field.oninput = field.onfocus = suggest
+  field.addEventListener('compositionstart', () => { composing = true; closeMenu() })
+  field.addEventListener('compositionend', () => { composing = false; suggest() })
+  choice.onclick = closeMenu
+  function dismissOutside(event) {
+    if (!menu.hidden && event.target !== field && !menu.contains(event.target)) closeMenu()
+  }
+  document.addEventListener('focusin', dismissOutside)
+  document.addEventListener('pointerdown', dismissOutside)
+  document.addEventListener('keydown', event => {
+    if (composing || event.isComposing || event.keyCode === 229 ||
+        event.metaKey || event.altKey || event.ctrlKey || event.defaultPrevented) return
+    if (event.key === '/' && !document.querySelector('dialog[open]') &&
+        !event.target.matches('input, textarea, select') && !event.target.isContentEditable) {
+      event.preventDefault()
+      field.focus()
+      field.select()
+    }
+    if (event.target !== field || menu.hidden) return
+    if (event.key === 'Escape') {
+      event.preventDefault()
+      closeMenu()
+    } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault()
+      selectChoice(event.key === 'ArrowDown')
+    } else if (event.key === 'Enter' && choice.getAttribute('aria-selected') === 'true') {
+      event.preventDefault()
+      choice.click()
+    }
+  })
+
   form.onsubmit = event => {
     event.preventDefault()
+    if (composing) return
+    closeMenu()
     preview()
-    if (field.reportValidity()) location.assign(destination(field.value.trim()))
+    if (field.reportValidity()) window.open(destination(field.value.trim()), '_blank', 'noopener,noreferrer')
   }
+
+  function lookupPart(datasheet) {
+    const query = field.value.trim()
+    if (!query) {
+      field.focus()
+      field.setCustomValidity('请先输入元件型号')
+      field.reportValidity()
+      return
+    }
+    const url = datasheet ? searchUrl('bing', query + ' datasheet filetype:pdf') : searchUrl('lcsc', query)
+    window.open(url, '_blank', 'noopener,noreferrer')
+  }
+  document.querySelector('#lc').onclick = () => lookupPart(false)
+  document.querySelector('#sheet').onclick = () => lookupPart(true)
+  document.querySelector('.actions').hidden = false
 
   const quick = document.querySelector('#quick')
   const choices = document.querySelector('#choices')
   const manage = document.querySelector('#manage')
   const groups = [...document.querySelectorAll('#groups > div')]
   const tools = [...document.querySelectorAll('#groups a')].map(link => {
+    link.target = '_blank'
+    link.rel = 'noopener noreferrer'
     const box = document.createElement('input')
     box.type = 'checkbox'
     const label = document.createElement('label')
@@ -130,6 +216,7 @@
     quick.replaceChildren(...pins)
     quick.hidden = !pins.length
     for (const group of groups) group.hidden = !group.querySelector('a')
+    document.querySelector('#groups').hidden = groups.every(group => group.hidden)
   }
 
   manage.onclick = () => {

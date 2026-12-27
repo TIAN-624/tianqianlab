@@ -8,8 +8,8 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'">
   <title>科研工作台 · TianQian Lab</title>
   <link rel="icon" type="image/svg+xml" href="icons/compass.svg">
-  <link rel="stylesheet" href="home.css?v=c5aaeac591">
-  <script defer src="desk.js?v=066aeaa4ad"></script>
+  <link rel="stylesheet" href="home.css?v=43880ab083">
+  <script defer src="desk.js?v=50ec04a549"></script>
   <script defer src="home.js?v=9b45a24e23"></script>
 </head>
 <body>
@@ -22,18 +22,42 @@
   <div id="date"></div>
 </header>
 <main>
-  <form id="search" role="search" action="https://www.baidu.com/s" autocomplete="off">
-    <select aria-label="搜索引擎">
-      <option value="baidu">百度</option>
-      <option value="google">Google</option>
-      <option value="bing">必应</option>
-      <option value="scholar">谷歌学术</option>
-      <option value="ieee">IEEE Xplore</option>
-      <option value="lcsc">立创商城</option>
-    </select>
-    <input type="search" name="wd" aria-label="搜索内容" placeholder="关键词、元件型号或 DOI" required spellcheck="false">
-    <button aria-live="polite">搜索</button>
-  </form>
+  <div class="launcher">
+    <div class="query">
+      <form id="search" role="search" action="https://www.baidu.com/s" autocomplete="off" target="_blank" rel="noopener noreferrer">
+        <select aria-label="搜索引擎">
+          <option value="baidu">百度</option>
+          <option value="google">Google</option>
+          <option value="bing">必应</option>
+          <option value="scholar">谷歌学术</option>
+          <option value="ieee">IEEE Xplore</option>
+          <option value="lcsc">立创商城</option>
+        </select>
+        <input id="q" type="search" name="wd" aria-label="搜索内容" placeholder="搜索关键词或元件型号" required spellcheck="false"
+          role="combobox" aria-controls="menu" aria-autocomplete="list" aria-expanded="false" aria-keyshortcuts="/">
+        <button type="submit">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m16 16 5 5"/></svg>
+          <span aria-live="polite">搜索</span>
+        </button>
+      </form>
+      <div id="menu" role="listbox" aria-label="快捷入口" hidden>
+        <a id="choice" role="option" aria-selected="false" tabindex="-1" target="_blank" rel="noopener noreferrer">
+          <img src="icons/compass.svg" alt=""><span></span><small>↓ 选择 · 回车直达</small>
+        </a>
+      </div>
+    </div>
+    <div class="actions" hidden>
+      <span><kbd>/</kbd> 聚焦搜索框　输入 vpn、wos 或「校外」可选快捷入口</span>
+      <button type="button" id="lc" title="在立创商城搜索一次">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></svg>
+        查立创
+      </button>
+      <button type="button" id="sheet" title="用必应查找 PDF 数据手册">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6m-6 4h5"/></svg>
+        查数据手册
+      </button>
+    </div>
+  </div>
   <section>
     <div class="heading"><h1>常用入口</h1><button id="manage" aria-expanded="false" aria-controls="choices">调整常用</button></div>
     <div id="choices" hidden>
@@ -41,9 +65,10 @@
     </div>
     <div id="quick"></div>
   </section>
-  <section id="groups" aria-label="按场景浏览">
+  <section id="groups" aria-labelledby="group-title">
+    <h2 id="group-title">按场景浏览</h2>
     <div>
-      <h2>论文检索与阅读</h2>
+      <h3>论文检索与阅读</h3>
       <a id="ieee" data-rank="2" href="https://ieeexplore.ieee.org"><img src="icons/ieee.svg" alt="">IEEE Xplore</a>
       <a id="clarivate" href="https://www.webofscience.com"><img src="icons/clarivate.svg" alt="">Web of Science</a>
       <a id="aps" href="https://journals.aps.org"><img src="icons/aps.svg" alt="">APS 期刊</a>
@@ -51,22 +76,23 @@
       <a id="mol" href="https://www.x-mol.com"><img src="icons/mol.svg" alt="">X-MOL</a>
     </div>
     <div>
-      <h2>写作与汇报</h2>
+      <h3>写作与汇报</h3>
       <a id="openai" data-rank="0" href="https://chatgpt.com"><img src="icons/openai.svg" alt="">ChatGPT</a>
       <a id="docs" data-rank="4" href="https://docs.qq.com"><img src="icons/docs.svg" alt="">腾讯文档</a>
       <a id="deepl" href="https://www.deepl.com/translator"><img src="icons/deepl.svg" alt="">DeepL 翻译</a>
       <a id="googlegemini" href="https://gemini.google.com"><img src="icons/googlegemini.svg" alt="">Gemini</a>
     </div>
     <div>
-      <h2>器件与开发</h2>
+      <h3>器件与开发</h3>
       <a id="github" data-rank="3" href="https://github.com"><img src="icons/github.svg" alt="">GitHub</a>
       <a id="chip" data-rank="5" href="https://www.szlcsc.com"><img src="icons/chip.svg" alt="">立创商城</a>
       <a id="pcb" href="https://www.jlc.com"><img src="icons/pcb.svg" alt="">嘉立创</a>
       <a id="huggingface" href="https://huggingface.co"><img src="icons/huggingface.svg" alt="">Hugging Face</a>
     </div>
     <div>
-      <h2>校园服务</h2>
+      <h3>校园服务</h3>
       <a id="campus" data-rank="1" href="https://webvpn.uestc.edu.cn"><img src="icons/campus.svg" alt="">电子科大 WebVPN</a>
+      <a id="carsi" href="https://www.lib.uestc.edu.cn/engine2/general/more?t=961C133DB0D3CACC636978BBA213577B27D45015D8A258980EFCEA47C18D55092A8505F4CFB9DE7A912CA5C7B79DB9DA"><img src="icons/book.svg" alt="">CARSI 校外访问</a>
       <a id="book" href="https://www.lib.uestc.edu.cn"><img src="icons/book.svg" alt="">学校图书馆</a>
       <a id="grad" href="https://gr.uestc.edu.cn"><img src="icons/grad.svg" alt="">研究生院</a>
     </div>
