@@ -44,6 +44,8 @@
 
   // Only a complete DOI or an exact resolver address can override the engine.
   function destination(text) {
+    // Check the label before citation() strips a trailing colon.
+    if (/^doi\s*[:：]\s*$/i.test(text)) return null
     const candidate = citation(text)
     const value = citation(candidate.replace(/^doi\s*[:：]\s*|^doi\s+(?=10\.)/i, ''))
     const match = value.match(/^(?:https?:\/\/)?(?:dx\.)?doi\.org\/([^?#]+)(?:[?#].*)?$/i)
@@ -55,7 +57,7 @@
         !doi.split('/').some(part => part === '.' || part === '..')) {
       return 'https://doi.org/' + doi.split('/').map(encodeURIComponent).join('/')
     }
-    if (match || /^(?:(?:https?:\/\/)?(?:dx\.)?doi\.org|doi\s*[:：]|doi\s+10\.|10[.．](?:\d{4,}|[^ ]*[/／]))/i.test(candidate) ||
+    if (match || /^(?:(?:https?:\/\/)?(?:dx\.)?doi\.org|doi\s*[:：]|doi\s+10\.|10[.．](?:\d{4,}$|\d+[/／]|[a-z]+[/／]))/i.test(candidate) ||
         /^(?:javascript|data|file|vbscript|blob|ftp|mailto):|^(?!https?:)[a-z][\w+.-]*:\/\//i.test(text)) return null
     if (/^https?:/i.test(text)) {
       try {
