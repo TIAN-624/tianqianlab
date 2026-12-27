@@ -28,12 +28,17 @@
     }
   }
 
+  // Only clean citation boundaries. Ordinary searches keep their original text.
+  function citationStart(value) {
+    return value.replace(/^[\s\u200B-\u200D\u2060“‘"'《【「『（(<\[]+/, '')
+  }
+
   // Trim citation punctuation without removing balanced suffixes such as (2024).
   function citation(value) {
     const pairs = { ')': '(', ']': '[', '}': '{', '）': '（', '】': '【', '>': '<' }
-    let text = value.trim().replace(/^[“‘"'《【（(<\[]+/, '').trim()
+    let text = citationStart(value)
     while (text) {
-      text = text.replace(/[。，、；：！？,.;:!?”’"'》]+$/, '').trimEnd()
+      text = text.replace(/[\s\u200B-\u200D\u2060。，、；：！？,.;:!?”’"'》」』]+$/, '')
       const close = text.at(-1)
       const open = pairs[close]
       if (!open || text.split(close).length <= text.split(open).length) break
@@ -44,10 +49,10 @@
 
   // Only a complete DOI or an exact resolver address can override the engine.
   function destination(text) {
-    // Check the label before citation() strips a trailing colon.
-    if (/^doi\s*[:：]\s*$/i.test(text)) return null
-    const candidate = citation(text)
-    const value = citation(candidate.replace(/^doi\s*[:：]\s*|^doi\s+(?=10\.)/i, ''))
+    // Match width variants only in the label, never normalize the DOI suffix.
+    const start = citationStart(text)
+    const label = start.match(/^[dｄ][oｏ][iｉ][\s\u200B-\u200D\u2060]*(?:[:：]|(?=10\.))/i)
+    const value = citation(start.slice(label?.[0].length ?? 0))
     const match = value.match(/^(?:https?:\/\/)?(?:dx\.)?doi\.org\/([^?#]+)(?:[?#].*)?$/i)
     let doi = value
     if (match) {
@@ -57,7 +62,7 @@
         !doi.split('/').some(part => part === '.' || part === '..')) {
       return 'https://doi.org/' + doi.split('/').map(encodeURIComponent).join('/')
     }
-    if (match || /^(?:(?:https?:\/\/)?(?:dx\.)?doi\.org|doi\s*[:：]|doi\s+10\.|10[.．](?:\d{4,}$|\d+[/／]|[a-z]+[/／]))/i.test(candidate) ||
+    if (label || match || /^(?:(?:https?:\/\/)?(?:dx\.)?doi\.org|10[.．](?:\d{4,}$|\d+[/／]|[a-z]+[/／]))/i.test(value) ||
         /^(?:javascript|data|file|vbscript|blob|ftp|mailto):|^(?!https?:)[a-z][\w+.-]*:\/\//i.test(text)) return null
     if (/^https?:/i.test(text)) {
       try {
