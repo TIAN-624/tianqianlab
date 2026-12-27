@@ -80,8 +80,13 @@ button:disabled { cursor:not-allowed }
   #quick, #choices { grid-template-columns:repeat(2,1fr); gap:8px }
   #quick a { font-size:14px }
   #search button { width:72px; font-size:14px }
-  #search select { width:88px }
   #search input { padding:0 8px; margin-left:6px }
   #choices { padding:6px; gap:0 }
   #choices label { font-size:13px; gap:4px }
+}
+@media(max-width:420px) {
+  #search { display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:6px }
+  #search select { grid-column:1/-1; width:100%; min-height:44px; border-bottom:1px solid #d7dfea; margin-bottom:6px }
+  #search input { margin:0; padding:0 4px; background:none }
+  #search input::placeholder { font-size:14px }
 }
