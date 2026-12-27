@@ -8,13 +8,6 @@ function updateClock() {
 updateClock()
 setInterval(updateClock, 1000)
 
-function setEngine() {
-  $('#search').action = $('select').value
-  $('#search input').name = $('select').value.includes('baidu.com') ? 'wd' : 'q'
-}
-$('select').onchange = setEngine
-window.addEventListener('pageshow', setEngine)
-
 const key = 'tql.favorites.v1'
 const dialog = $('dialog')
 const editor = $('#editor')
@@ -107,10 +100,9 @@ function refresh() {
   if (dialog.open) updateEditor()
 }
 
-// Web Locks require a secure context. On HTTP, serialize the same synchronous
-// read-modify-write inside exclusive IndexedDB transactions on an empty store.
-function withWriteLock(write) {
-  if (navigator.locks) return navigator.locks.request(key, write)
+// A lock alone can be released before another renderer sees localStorage.
+// Keep only revision IDs in IndexedDB and retry a stale read before writing.
+function writeOnce(write) {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open(key + '.lock', 1)
     request.onupgradeneeded = () => request.result.createObjectStore('lock')
@@ -119,11 +111,34 @@ function withWriteLock(write) {
       const db = request.result
       const tx = db.transaction('lock', 'readwrite')
       db.close()
+      let stale = false
       tx.onabort = () => reject(tx.error)
-      tx.oncomplete = resolve
-      tx.objectStore('lock').get(0).onsuccess = write
+      tx.oncomplete = () => resolve(!stale)
+      const store = tx.objectStore('lock')
+      store.get(0).onsuccess = event => {
+        const last = event.target.result
+        const latest = readFavorites()
+        const revisions = JSON.stringify(latest.map(item => item.revision))
+        // Allow a later manual reset or import without restoring any old data.
+        if (last?.before === revisions && Date.now() - last.time < 5000) {
+          stale = true
+          return
+        }
+        if (write(latest)) {
+          store.put({ before: revisions, time: Date.now() }, 0)
+          localStorage.setItem(key, JSON.stringify(latest))
+        }
+      }
     }
   })
+}
+
+async function withWriteLock(write) {
+  for (let attempt = 0; attempt < 8; attempt++) {
+    if (await writeOnce(write)) return
+    await new Promise(resolve => setTimeout(resolve, 20))
+  }
+  throw new Error('Stale bookmark data')
 }
 
 async function save(replacement) {
@@ -132,8 +147,7 @@ async function save(replacement) {
   updateEditor()
   let committed = false
   try {
-    await withWriteLock(() => {
-      const latest = readFavorites()
+    await withWriteLock(latest => {
       const index = editing ? findOriginal(latest) : latest.length
       if (index < 0) return
       if (replacement) {
@@ -142,10 +156,11 @@ async function save(replacement) {
       } else {
         latest.splice(index, 1)
       }
-      localStorage.setItem(key, JSON.stringify(latest))
       committed = true
+      return true
     })
   } catch {
+    committed = false
     alert('保存失败，请检查浏览器的存储权限和可用空间。')
   } finally {
     busy = false
@@ -163,7 +178,7 @@ $('#remove').onclick = () => {
 url.oninput = () => url.setCustomValidity('')
 editor.onsubmit = event => {
   event.preventDefault()
-  if (!validUrl(url.value)) {
+  if (!/^https?:\/\/[^/\s\\]/i.test(url.value) || !validUrl(url.value)) {
     url.setCustomValidity('请输入不含账号和密码的 HTTP 或 HTTPS 网址')
     url.reportValidity()
     return
